@@ -5,7 +5,7 @@ use bevy::{
     mesh::Mesh,
     pbr::{MeshMaterial3d, StandardMaterial},
     platform::collections::HashSet,
-    prelude::{Cuboid, Mesh3d, Visibility, World},
+    prelude::{Cuboid, Mesh3d, World},
     reflect::TypePath,
     scene::Scene,
     transform::components::Transform,
@@ -96,25 +96,20 @@ async fn load_vox<'a, 'b>(
 
     let mut world = World::default();
     for model in data.models.iter() {
-        world
-            .spawn((Transform::default(), Visibility::default()))
-            .with_children(|parent| {
-                for &vox in model.voxels.iter() {
-                    let mut vt: VoxelTransform = vox.into();
-                    if swap_yz {
-                        vt.swap_yz();
-                    }
+        for &vox in model.voxels.iter() {
+            let mut vt: VoxelTransform = vox.into();
+            if swap_yz {
+                vt.swap_yz();
+            }
 
-                    parent.spawn((
-                        Mesh3d(load_context.get_label_handle("cube".to_owned())),
-                        // mesh: mesh,
-                        MeshMaterial3d::<StandardMaterial>(
-                            load_context.get_label_handle(palette_label(vox.i as usize)),
-                        ),
-                        Transform::from(vt),
-                    ));
-                }
-            });
+            world.spawn((
+                Mesh3d(load_context.get_label_handle("cube".to_owned())),
+                MeshMaterial3d::<StandardMaterial>(
+                    load_context.get_label_handle(palette_label(vox.i as usize)),
+                ),
+                Transform::from(vt),
+            ));
+        }
     }
 
     Ok(Scene::new(world))
